@@ -1,0 +1,89 @@
+/* ==========================================================================
+   EDITORIAL INSTRUMENT · typography.css
+   Fonts are bundled in ./fonts (SIL Open Font License 1.1). No network needed.
+   ========================================================================== */
+
+@font-face {
+  font-family: "Space Grotesk";
+  src: url("fonts/SpaceGrotesk-Variable-latin.woff2") format("woff2");
+  font-weight: 300 700; font-style: normal; font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Space Grotesk";
+  src: url("fonts/SpaceGrotesk-Variable-latin-ext.woff2") format("woff2");
+  font-weight: 300 700; font-style: normal; font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Inter";
+  src: url("fonts/Inter-Variable-latin.woff2") format("woff2");
+  font-weight: 100 900; font-style: normal; font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Inter";
+  src: url("fonts/Inter-Variable-latin-ext.woff2") format("woff2");
+  font-weight: 100 900; font-style: normal; font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face { font-family: "IBM Plex Mono"; src: url("fonts/IBMPlexMono-400-latin.woff2") format("woff2"); font-weight: 400; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2190-2193, U+2212, U+FEFF, U+FFFD; }
+@font-face { font-family: "IBM Plex Mono"; src: url("fonts/IBMPlexMono-500-latin.woff2") format("woff2"); font-weight: 500; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2190-2193, U+2212, U+FEFF, U+FFFD; }
+@font-face { font-family: "IBM Plex Mono"; src: url("fonts/IBMPlexMono-700-latin.woff2") format("woff2"); font-weight: 700; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2190-2193, U+2212, U+FEFF, U+FFFD; }
+@font-face { font-family: "IBM Plex Mono"; src: url("fonts/IBMPlexMono-400-latin-ext.woff2") format("woff2"); font-weight: 400; font-display: swap; unicode-range: U+0100-02AF, U+0304, U+0308, U+0329, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "IBM Plex Mono"; src: url("fonts/IBMPlexMono-500-latin-ext.woff2") format("woff2"); font-weight: 500; font-display: swap; unicode-range: U+0100-02AF, U+0304, U+0308, U+0329, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "IBM Plex Mono"; src: url("fonts/IBMPlexMono-700-latin-ext.woff2") format("woff2"); font-weight: 700; font-display: swap; unicode-range: U+0100-02AF, U+0304, U+0308, U+0329, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+
+/* -- Base ---------------------------------------------------------------- */
+html { -webkit-text-size-adjust: 100%; }
+body {
+  font-family: var(--font-text);
+  font-size: var(--t-base);
+  line-height: var(--lh-text);
+  color: var(--ink);
+  background: var(--canvas);
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: "ss01" 0;
+}
+
+/* -- Roles ----------------------------------------------------------------
+   display : Space Grotesk, bold, tight. Mastheads, big statements.
+   label   : Space Grotesk, uppercase, tracked. Section heads, control labels.
+   num     : IBM Plex Mono, tabular. Every number that updates.
+   mono    : IBM Plex Mono. Technical output, IDs, code, model text.
+   text    : Inter. Sentences and paragraphs.
+   ------------------------------------------------------------------------- */
+.t-display { font-family: var(--font-display); font-weight: 700; line-height: var(--lh-tight); letter-spacing: -0.02em; }
+.t-h1 { font-family: var(--font-display); font-weight: 700; font-size: var(--t-2xl); line-height: var(--lh-tight); letter-spacing: -0.02em; }
+.t-h2 { font-family: var(--font-display); font-weight: 700; font-size: var(--t-xl); line-height: var(--lh-snug); letter-spacing: -0.01em; }
+.t-h3 { font-family: var(--font-display); font-weight: 700; font-size: var(--t-lg); line-height: var(--lh-snug); }
+.t-label {
+  font-family: var(--font-display); font-weight: 700; font-size: var(--t-xs);
+  text-transform: uppercase; letter-spacing: var(--track-caps); line-height: 1.1;
+}
+.t-micro {
+  font-family: var(--font-mono); font-weight: 500; font-size: var(--t-micro);
+  text-transform: uppercase; letter-spacing: 0.04em; line-height: 1.2;
+}
+.t-mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.t-num {
+  font-family: var(--font-mono); font-weight: 700;
+  font-variant-numeric: tabular-nums slashed-zero; letter-spacing: var(--track-tight);
+}
+.t-text { font-family: var(--font-text); line-height: var(--lh-text); }
+.t-muted { color: var(--ink-3); }
+.t-caps { text-transform: uppercase; letter-spacing: var(--track-caps); }
+.t-right { text-align: right; }
+.t-nowrap { white-space: nowrap; }
+.t-truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* The oversized metric: number + smaller unit on a shared baseline. */
+.t-metric { display: inline-flex; align-items: baseline; gap: 0.12em; }
+.t-metric > .t-metric__value {
+  font-family: var(--font-mono); font-weight: 700; font-variant-numeric: tabular-nums slashed-zero;
+  letter-spacing: var(--track-tight); line-height: var(--lh-tight);
+}
+.t-metric > .t-metric__unit {
+  font-family: var(--font-display); font-weight: 700; font-size: 0.32em; text-transform: uppercase;
+  letter-spacing: var(--track-caps);
+}

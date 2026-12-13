@@ -1,0 +1,37 @@
+# environments
+.venv/
+.venv-*/
+venv/
+# downloaded at setup (official source, checksum-verified): never committed
+models/*
+!models/README.md
+# optional benchmark photos fetched from cocodataset.org
+samples/coco_*.jpg
+# caches, logs, local artefacts
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.smoke-test.log
+*.log
+.DS_Store
+ui-shots/
+# recordings / captures the app may save if you move them here
+*.webm
+*.mp4
+*.mov
+*.m4v
+*.mkv
+*.avi
+# Traffic Monitor: your footage stays local; never commit clips, recordings or exports
+traffic-videos/
+traffic-shots/
+mirage-traffic-*.csv
+mirage-traffic-*.json
+mirage-traffic-*.webm
+mirage-traffic-frame-*.png
+mirage-annotated-*.png
+mirage-dashboard-*.png
+mirage-frame-*.json
+# secrets (none are needed by this project)
+.env
+.env.*

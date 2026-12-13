@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MIRAGE: Traffic Monitor</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='1' y='1' width='30' height='30' fill='%23E5FA42' stroke='%23171717' stroke-width='2'/%3E%3Cpath d='M7 24V8l9 10 9-10v16' fill='none' stroke='%23171717' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/design-system/tokens.css">
+<link rel="stylesheet" href="/design-system/typography.css">
+<link rel="stylesheet" href="/design-system/components.css">
+<link rel="stylesheet" href="/design-system/layout.css">
+<link rel="stylesheet" href="/static/css/app.css">
+<link rel="stylesheet" href="/static/css/traffic.css">
+</head>
+<body class="traffic">
+<div class="ds-app" id="app">
+
+  <!-- ============================== MASTHEAD ============================== -->
+  <header class="ds-masthead" id="masthead">
+    <div class="ds-masthead__brand">
+      <div class="brand">
+        <span class="brand__word">MIRAGE</span>
+        <span class="brand__meta">
+          <span class="t-label">Traffic Monitor</span>
+          <span class="t-micro t-muted">Experiment / 002</span>
+        </span>
+      </div>
+      <nav class="ds-seg app-modes" aria-label="App mode">
+        <a href="/">Explorer</a>
+        <a href="/traffic" aria-current="page">Traffic</a>
+      </nav>
+    </div>
+    <dl class="ds-masthead__cells">
+      <div class="ds-masthead__cell" data-tip="Counted from the tensor directory of the loaded mirage.cact" data-tip-pos="left"><dt>Parameters</dt><dd id="mParams">—</dd></div>
+      <div class="ds-masthead__cell" data-tip="Size of the weights file on disk" data-tip-pos="left"><dt>Weights</dt><dd id="mSize">—</dd></div>
+      <div class="ds-masthead__cell"><dt>Backend</dt><dd id="mBackend">—</dd></div>
+      <div class="ds-masthead__cell" data-tip="Video is decoded in this browser tab; frames go only to the local backend" data-tip-pos="left"><dt>Processing</dt><dd>LOCAL · 127.0.0.1</dd></div>
+      <div class="ds-masthead__cell src-cell"><dt>Source video</dt><dd id="mSource">NONE LOADED</dd></div>
+      <div class="ds-masthead__cell mast-status"><dt>Inference</dt><dd><span class="ds-status" id="mStatus">CONNECTING</span></dd></div>
+    </dl>
+  </header>
+
+  <!-- ============================== TOOLBAR =============================== -->
+  <nav class="ds-toolbar" aria-label="Controls">
+    <div class="ds-toolbar__group">
+      <button class="ds-btn ds-btn--primary" id="btnUpload">Upload video</button>
+      <input type="file" id="fileInput" accept="video/*,.mp4,.mov,.m4v,.webm,.mkv" hidden>
+    </div>
+    <div class="ds-toolbar__group">
+      <div class="ds-seg" id="runModeSeg">
+        <button data-run="accurate" aria-pressed="true" data-tip="Every planned frame, in order, at its exact timestamp. Nothing is skipped.">Accurate</button>
+        <button data-run="preview" aria-pressed="false" data-tip="Real-time playback; frames that arrive while Mirage is busy are skipped and counted">Preview</button>
+      </div>
+      <select class="ds-select ds-select--sm" id="rateSelect" aria-label="Analysis rate" data-tip="Source frames sent to Mirage in accurate mode">
+        <option value="0">Every frame</option><option value="15">15 fps</option><option value="10">10 fps</option><option value="5">5 fps</option>
+      </select>
+      <button class="ds-btn ds-btn--ink" id="btnRun" disabled>Analyse</button>
+      <button class="ds-btn" id="btnClearRun" disabled data-tip="Discard analysed frames and start over">Clear</button>
+    </div>
+    <div class="ds-toolbar__spacer"></div>
+    <div class="ds-toolbar__group">
+      <div class="ds-seg export-seg"><button id="btnCsv" disabled data-tip="Crossing events as CSV">CSV</button><button id="btnJson" disabled data-tip="Full report: settings, counts, events, per-frame Mirage output, timings">JSON</button></div>
+      <button class="ds-btn" id="btnSettings">Settings</button>
+      <button class="ds-btn ds-btn--ink" id="btnPresent" title="P">Present</button>
+    </div>
+  </nav>
+
+  <!-- ============================== BODY ================================== -->
+  <main class="ds-split" id="body">
+    <section class="stage-col" aria-label="Video">
+      <div class="ds-seg stage-bar" id="stageSeg" role="group" aria-label="Demo stage (keys 0–5)">
+        <button data-stage="0" aria-pressed="false" data-tip="Raw video, no AI"><b>00</b> Raw video</button>
+        <button data-stage="1" aria-pressed="false" data-tip="Mirage detections with their own labels"><b>01</b> Detection</button>
+        <button data-stage="2" aria-pressed="false" data-tip="Normalised vehicle categories, one colour each"><b>02</b> Class colours</button>
+        <button data-stage="3" aria-pressed="false" data-tip="Persistent track ids and trails"><b>03</b> Tracking</button>
+        <button data-stage="4" aria-pressed="false" data-tip="Counting line and per-category counts"><b>04</b> Counting</button>
+        <button data-stage="5" aria-pressed="true" data-tip="Every chart and metric"><b>05</b> Full analytics</button>
+      </div>
+      <div class="viewport" id="viewport">
+        <video id="video" class="view-video" playsinline muted preload="auto"></video>
+        <canvas id="view" class="view-canvas" width="1280" height="720"></canvas>
+        <div class="viewport__state" id="vpState">
+          <div class="ds-empty vp-card">
+            <span class="ds-empty__title">No video loaded</span>
+            <span>Upload a traffic clip (MP4, MOV, WebM: anything this browser can play). The file is opened inside this tab and never uploaded; only individual frames go to Mirage on 127.0.0.1.</span>
+            <div class="ds-row u-mt"><button class="ds-btn ds-btn--primary" data-act="upload">Upload video</button></div>
+          </div>
+        </div>
+        <div class="viewport__badges" id="vpBadges"></div>
+        <div class="vp-meta t-mono" id="vpMeta">NO VIDEO</div>
+      </div>
+      <div class="transport" id="transport">
+        <div class="transport__row">
+          <div class="ds-row transport__btns">
+            <button class="ds-btn ds-btn--sm" id="btnRestart" title="Home" aria-label="Restart">⏮</button>
+            <button class="ds-btn ds-btn--sm" id="btnPrev" title="←" aria-label="Previous frame">−1F</button>
+            <button class="ds-btn ds-btn--sm ds-btn--primary" id="btnPlay" title="Space">Play</button>
+            <button class="ds-btn ds-btn--sm" id="btnNext" title="→" aria-label="Next frame">+1F</button>
+            <select class="ds-select ds-select--sm" id="speedSelect" aria-label="Playback speed">
+              <option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option>
+            </select>
+          </div>
+          <div class="transport__time t-mono"><b id="tCur">0.00</b> / <span id="tDur">0.00</span> s · F <b id="tFrame">—</b></div>
+        </div>
+        <div class="scrub" id="scrub">
+          <div class="scrub__cover" id="scrubCover"></div>
+          <div class="scrub__ticks" id="scrubTicks"></div>
+          <input type="range" id="scrubRange" min="0" max="1" step="0.001" value="0" aria-label="Timeline">
+        </div>
+        <div class="progress" id="progress" hidden>
+          <div class="progress__bar"><span id="progressFill"></span></div>
+          <span class="t-mono" id="progressText">—</span>
+          <button class="ds-btn ds-btn--sm" id="btnStop">Stop</button>
+        </div>
+      </div>
+      <div class="vp-foot">
+        <div class="ds-cluster layers" id="layers">
+          <label class="ds-check"><input type="checkbox" data-layer="labels" checked>Labels</label>
+          <label class="ds-check"><input type="checkbox" data-layer="trails" checked>Trails</label>
+          <label class="ds-check"><input type="checkbox" data-layer="masks">Seg</label>
+          <label class="ds-check" data-tip="Also draw every Mirage object that is not a vehicle (dashed)"><input type="checkbox" data-layer="raw">All raw</label>
+        </div>
+        <label class="ds-slider mask-opacity"><span class="ds-toolbar__label">Seg fill</span><input id="maskOpacity" type="range" min="0" max="40" value="18" aria-label="Segmentation fill opacity"><output id="maskOpacityOut">18%</output></label>
+        <div class="ds-row line-tools">
+          <span class="ds-toolbar__label">Line</span>
+          <button class="ds-btn ds-btn--sm" id="btnDraw" title="L" data-tip="Drag across the video to draw a new counting line. Drag A or B to move an end.">Draw</button>
+          <button class="ds-btn ds-btn--sm" id="btnSwap" data-tip="Swap A and B: flips which way is 'forward'">Swap</button>
+          <button class="ds-btn ds-btn--sm" id="btnLineReset">Reset</button>
+          <select class="ds-select ds-select--sm" id="dirSelect" aria-label="Directions counted">
+            <option value="both">Both ways</option><option value="forward">Forward only</option><option value="reverse">Reverse only</option>
+          </select>
+        </div>
+        <div class="ds-row vp-actions"><button class="ds-btn ds-btn--sm" id="btnShot" title="S" data-tip="Save the annotated frame as PNG" data-tip-pos="left">Shot</button><button class="ds-btn ds-btn--sm" id="btnRec" title="R" data-tip="Record the annotated view (saved locally)" data-tip-pos="left">Rec</button></div>
+      </div>
+    </section>
+
+    <div id="panelDivider" class="panel-divider" role="separator" tabindex="0"
+      aria-label="Video panel width" aria-orientation="vertical" aria-controls="viewport intel"
+      aria-valuemin="50" aria-valuemax="75" aria-valuenow="65"
+      title="Drag to resize · Arrow keys to adjust · Home to reset"></div>
+    <aside class="ds-sidepanel intel" id="intel" aria-label="Traffic panel">
+      <div class="inspection-bar"><span id="inspectionStatus">Hover a vehicle to inspect · Click to pin</span><button class="ds-btn ds-btn--sm ds-btn--flat" id="btnUnpin" hidden>Clear · Esc</button></div>
+      <div class="intel-scroll ds-scroll" tabindex="0" aria-label="Traffic results">
+
+      <!-- 01 COUNTS (stage 4+) -->
+      <section class="sec" data-stage-min="4">
+        <header class="ds-section-head"><span class="ds-section-head__index">01</span><span class="ds-section-head__title">/ Line crossings</span>
+          <span class="ds-section-head__meta"><span class="tag-measured">Counted</span><span id="cAsOf">—</span></span></header>
+        <div class="counts">
+          <div class="counts__hero">
+            <div class="counts__total"><span class="counts__label">Vehicles counted</span><span class="t-metric"><span class="t-metric__value" id="cTotal">—</span></span></div>
+            <dl class="ds-readout counts__dir" style="--cols:2">
+              <div><dt id="cFwdLabel">Forward →</dt><dd id="cFwd">—</dd></div>
+              <div><dt>Reverse ←</dt><dd id="cRev">—</dd></div>
+            </dl>
+          </div>
+          <div class="cat-grid" id="catGrid"></div>
+          <div class="ds-chart dist-chart" data-stage-min="5"><canvas id="distChart"></canvas></div>
+          <div class="note t-mono" id="countNote"></div>
+        </div>
+      </section>
+
+      <!-- 02 METRICS (stage 1+) -->
+      <section class="sec" data-stage-min="1">
+        <header class="ds-section-head"><span class="ds-section-head__index">02</span><span class="ds-section-head__title">/ This frame</span><span class="ds-section-head__meta" id="fMeta">—</span></header>
+        <dl class="ds-readout frame-readout" style="--cols:4">
+          <div data-tip="Vehicle detections in this analysed frame, after the category and threshold filter"><dt>Visible</dt><dd id="fVisible">—</dd></div>
+          <div data-stage-min="3" data-tip="Confirmed tracks matched in this frame"><dt>Active tracks</dt><dd id="fActive">—</dd></div>
+          <div data-stage-min="3" data-tip="Distinct confirmed track ids seen so far"><dt>Unique tracks</dt><dd id="fUnique">—</dd></div>
+          <div data-stage-min="4" data-tip="Tracks that crossed the counting line so far"><dt>Crossings</dt><dd id="fCross">—</dd></div>
+        </dl>
+        <div class="note t-mono" data-stage-min="3">VISIBLE = boxes in one frame · TRACKS = the same vehicle across frames · CROSSINGS = tracks that crossed the line once</div>
+        <div class="det-table-wrap" id="detTable"></div>
+      </section>
+
+      <!-- 03 LEGEND (stage 2+) -->
+      <section class="sec" data-stage-min="2">
+        <header class="ds-section-head"><span class="ds-section-head__index">03</span><span class="ds-section-head__title">/ Vehicle classes</span><span class="ds-section-head__meta">Colour = category</span></header>
+        <div class="legend" id="legend"></div>
+      </section>
+
+      <!-- 04 ANALYTICS (stage 5) -->
+      <section class="sec" data-stage-min="5">
+        <header class="ds-section-head"><span class="ds-section-head__index">04</span><span class="ds-section-head__title">/ Traffic flow</span><span class="ds-section-head__meta" id="aMeta">—</span></header>
+        <div class="analytics">
+          <dl class="ds-readout" style="--cols:3">
+            <div data-tip="Crossings ÷ minutes of video up to the playhead"><dt>Veh / min</dt><dd id="aVpm">—</dd></div>
+            <div data-tip="Crossings in the last 60 s of video (or all of a shorter clip) ÷ that window"><dt>Rolling / min</dt><dd id="aVpmRoll">—</dd></div>
+            <div data-tip="Median duration of confirmed tracks"><dt>Median track</dt><dd id="aTrackS">—</dd></div>
+          </dl>
+          <div class="chart-block"><div class="chart-title">Crossings per time bin</div><div class="ds-chart flow-chart"><canvas id="flowChart"></canvas></div></div>
+          <div class="chart-block"><div class="chart-title">Cumulative count</div><div class="ds-chart cum-chart"><canvas id="cumChart"></canvas></div></div>
+          <div class="note t-mono">No speed or density figures: both need a calibrated camera (metres per pixel, road area) that a single uncalibrated clip does not provide.</div>
+        </div>
+      </section>
+
+      <!-- 05 EVENTS (stage 4+) -->
+      <section class="sec" data-stage-min="4">
+        <header class="ds-section-head"><span class="ds-section-head__index">05</span><span class="ds-section-head__title">/ Crossing events</span><span class="ds-section-head__meta" id="eMeta">—</span></header>
+        <div class="events" id="events"></div>
+      </section>
+
+      <!-- 06 TRACKING (stage 3+) -->
+      <section class="sec" data-stage-min="3">
+        <header class="ds-section-head"><span class="ds-section-head__index">06</span><span class="ds-section-head__title">/ Tracking quality</span><span class="ds-section-head__meta tag-measured">Measured, no ground truth</span></header>
+        <dl class="ds-readout" style="--cols:3" id="trackStats"></dl>
+      </section>
+
+      <!-- 07 PERFORMANCE (always) -->
+      <section class="sec">
+        <header class="ds-section-head"><span class="ds-section-head__index">07</span><span class="ds-section-head__title">/ Performance</span><span class="ds-section-head__meta"><span class="tag-measured">Measured</span></span></header>
+        <div class="perf">
+          <div class="perf__hero">
+            <div class="perf__hero-label"><span>Mirage inference · avg</span><span class="t-micro" id="pFrames">— FRAMES</span></div>
+            <div class="t-metric"><span class="t-metric__value" id="pModel">—</span><span class="t-metric__unit">ms</span></div>
+          </div>
+          <dl class="ds-readout perf__grid" style="--cols:3">
+            <div><dt>Model P95</dt><dd id="pP95">—</dd></div>
+            <div data-tip="Seek + encode + backend + tracking, per analysed frame"><dt>End-to-end</dt><dd id="pE2e">—</dd></div>
+            <div data-tip="Tracker + counter, in this tab"><dt>Tracking</dt><dd id="pTrack">—</dd></div>
+            <div><dt>Source FPS</dt><dd id="pSrcFps">—</dd></div>
+            <div data-tip="Analysed frames per wall-clock second during the run"><dt>Processed FPS</dt><dd id="pProcFps">—</dd></div>
+            <div data-tip="Frames skipped because Mirage was busy (live preview only)"><dt>Skipped</dt><dd id="pSkipped">—</dd></div>
+          </dl>
+          <div class="perf__sys t-mono"><span>RSS <b id="pRss">—</b></span><span>CPU <b id="pCpu">—</b></span><span>STORED <b id="pStored">—</b></span></div>
+          <div class="pipeline" id="pipeline" aria-label="Time per analysed frame"></div>
+        </div>
+      </section>
+
+      <!-- 08 VALIDATION (stage 5) -->
+      <section class="sec" data-stage-min="5">
+        <header class="ds-section-head"><span class="ds-section-head__index">08</span><span class="ds-section-head__title">/ Validation</span><span class="ds-section-head__meta" id="vStatus">NOT VALIDATED</span></header>
+        <div class="validation">
+          <p class="note t-mono">Count the clip yourself and enter the numbers, or mark each crossing while stepping through. Without a manual reference the counts above are unvalidated.</p>
+          <div class="val-grid" id="valInputs"></div>
+          <div class="ds-row val-mark">
+            <select class="ds-select ds-select--sm" id="markCat" aria-label="Category of manual mark"></select>
+            <button class="ds-btn ds-btn--sm" id="btnMarkFwd" data-tip="Mark a manual forward crossing at the playhead">+ Fwd</button>
+            <button class="ds-btn ds-btn--sm" id="btnMarkRev" data-tip="Mark a manual reverse crossing at the playhead">+ Rev</button>
+            <button class="ds-btn ds-btn--sm ds-btn--flat" id="btnMarkUndo">Undo</button>
+            <span class="t-mono t-micro" id="markCount">0 MARKED</span>
+          </div>
+          <div id="valResult"></div>
+        </div>
+      </section>
+      </div>
+
+      <!-- Settings drawer -->
+      <div class="ds-drawer" id="settingsDrawer" hidden>
+        <header class="ds-section-head ds-section-head--ink">
+          <span class="ds-section-head__title">Traffic settings</span>
+          <span class="ds-section-head__meta"><button class="ds-btn ds-btn--sm" id="btnSettingsClose">Close</button></span>
+        </header>
+        <div class="ds-scroll settings">
+          <div class="set-group">
+            <div class="set-title">Applied instantly <span class="t-micro t-muted">re-derived from stored detections, no re-inference</span></div>
+            <div class="set-grid">
+              <label class="ds-field"><span class="ds-field__label">Vehicle threshold</span><input class="ds-input ds-input--sm" type="number" data-set="minScore" min="0" max="1" step="0.05"><span class="ds-field__hint">Min Mirage score kept</span></label>
+              <label class="ds-field"><span class="ds-field__label">Track IoU match</span><input class="ds-input ds-input--sm" type="number" data-set="tracker.iouMatch" min="0.05" max="0.9" step="0.05"></label>
+              <label class="ds-field"><span class="ds-field__label">Confirm after hits</span><input class="ds-input ds-input--sm" type="number" data-set="tracker.minHits" min="1" max="10" step="1"></label>
+              <label class="ds-field"><span class="ds-field__label">Track memory (s)</span><input class="ds-input ds-input--sm" type="number" data-set="tracker.maxGapS" min="0.1" max="5" step="0.1"><span class="ds-field__hint">Missed detections tolerated</span></label>
+              <label class="ds-field"><span class="ds-field__label">Trail length (s)</span><input class="ds-input ds-input--sm" type="number" data-set="tracker.trailS" min="0" max="10" step="0.5"></label>
+              <label class="ds-field"><span class="ds-field__label">Line band (px)</span><input class="ds-input ds-input--sm" type="number" data-set="counter.marginPx" min="0" max="60" step="1"><span class="ds-field__hint">Hysteresis either side</span></label>
+              <label class="ds-field"><span class="ds-field__label">Reference point</span><select class="ds-select ds-select--sm" data-set="counter.refPoint"><option value="bottom">Bottom centre</option><option value="center">Box centre</option></select></label>
+            </div>
+          </div>
+          <div class="set-group">
+            <div class="set-title">Next analysis run <span class="t-micro t-muted">changes what Mirage is asked for</span></div>
+            <div class="set-grid">
+              <label class="ds-field"><span class="ds-field__label">Mirage conf</span><input class="ds-input ds-input--sm" type="number" id="setConf" min="0.05" max="0.95" step="0.05"><span class="ds-field__hint">Below ~0.25 floods output with pedestrians</span></label>
+              <label class="ds-field"><span class="ds-field__label">Input long side</span><select class="ds-select ds-select--sm" id="setMaxSide"><option value="640">640 px</option><option value="960">960 px</option><option value="1280" selected>1280 px</option></select></label>
+              <label class="ds-field"><span class="ds-field__label">Segmentation masks</span><select class="ds-select ds-select--sm" id="setMasks"><option value="1">Request</option><option value="0">Skip (faster)</option></select></label>
+            </div>
+          </div>
+          <div class="set-group">
+            <div class="set-title">Label → category mapping</div>
+            <div class="mapping t-mono" id="mapping"></div>
+          </div>
+          <div class="set-group">
+            <div class="set-title">Effective options sent to <code>Mirage.describe()</code></div>
+            <pre class="ds-code ds-code--light" id="setEffective"></pre>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </main>
+</div>
+
+<!-- ============================ PRESENTATION ============================ -->
+<div class="ds-stage-host" id="presentHost" hidden>
+  <div class="ds-stage tpr" id="stage">
+    <div class="tpr-video" id="prVideo"></div>
+    <header class="tpr-head">
+      <div class="tpr-brand"><span class="tpr-brand__word">MIRAGE</span><span class="tpr-brand__sub">Traffic Monitor<span id="prSpec">—</span></span></div>
+      <div class="tpr-tiles">
+        <div class="tpr-tile tpr-tile--accent" data-stage-min="4"><span>Vehicles</span><b id="prTotal">—</b></div>
+        <div class="tpr-tile" data-stage-min="5"><span id="prVpmLabel">Veh / min</span><b id="prVpm">—</b></div>
+        <div class="tpr-tile" data-stage-min="3"><span>Active tracks</span><b id="prActive">—</b></div>
+        <div class="tpr-tile tpr-tile--ink"><span>Mirage · avg</span><b id="prLatency">—<small>ms</small></b></div>
+        <div class="tpr-tile tpr-tile--wide"><span>Processed</span><b id="prFps">—<small>fps</small></b></div>
+      </div>
+    </header>
+    <aside class="tpr-panel">
+      <section data-stage-min="2"><h3>Vehicle classes <span id="prCountMeta"></span></h3><div class="tpr-cats" id="prCats"></div></section>
+      <section data-stage-min="5" class="tpr-flow"><h3>Flow <span>crossings / bin</span></h3><div class="tpr-chart"><canvas id="prFlow"></canvas></div></section>
+      <section data-stage-min="4" class="tpr-events"><h3>Latest crossings</h3><div id="prEvents"></div></section>
+    </aside>
+    <footer class="tpr-foot" id="prFoot"></footer>
+    <div class="tpr-safe" id="prSafe" hidden><span>SAFE AREA · 1080×1920 · T230 B440 L85 R205</span></div>
+  </div>
+  <div class="pr-controls" id="prControls">
+    <div class="ds-seg" id="prLayout"><button data-layout="landscape" aria-pressed="true">16:9</button><button data-layout="portrait" aria-pressed="false">9:16</button></div>
+    <label class="ds-check"><input type="checkbox" id="prSafeToggle">Safe area</label>
+    <button class="ds-btn ds-btn--sm" id="btnPrPlay">Play</button>
+    <button class="ds-btn ds-btn--sm" id="btnPrRestart">Replay</button>
+    <button class="ds-btn ds-btn--sm" id="btnPrFull">Fullscreen</button>
+    <button class="ds-btn ds-btn--sm" id="btnPrExit">Exit · Esc</button>
+  </div>
+</div>
+
+<div class="ds-toast" id="toast" hidden></div>
+<script type="module" src="/static/js/traffic/app.js"></script>
+</body>
+</html>

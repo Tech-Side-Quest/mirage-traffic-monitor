@@ -1,0 +1,523 @@
+{
+  "generated_at": "2026-12-09 20:16:54 IST",
+  "quick": false,
+  "measured_runs_per_config": 40,
+  "warmup_runs": 5,
+  "system_at_start": {
+    "load_avg_1_5_15": [
+      5.26,
+      9.4,
+      12.02
+    ],
+    "power": "battery"
+  },
+  "machine": {
+    "cpu": "Apple M4",
+    "performance_cores": "4",
+    "efficiency_cores": "6",
+    "memory_gb": 16,
+    "os": "macOS 27.2.1",
+    "python": "3.13.4",
+    "cactus_compute": "4.3.0"
+  },
+  "model": {
+    "parameters": 51258312,
+    "weights_bytes": 21611043,
+    "weights_sha256": "4249a0f7515272ff76b9414bec17d7e7daf84b15b66c7fb4f17fce1e66f9f237",
+    "verified": true,
+    "quantisation": {
+      "cq2": {
+        "tensors": 159,
+        "params": 42775680,
+        "bytes": 11366098,
+        "param_share": 0.8345
+      },
+      "cq4": {
+        "tensors": 4,
+        "params": 4642304,
+        "bytes": 2393688,
+        "param_share": 0.0906
+      },
+      "fp16": {
+        "tensors": 633,
+        "params": 3829173,
+        "bytes": 7658346,
+        "param_share": 0.0747
+      },
+      "fp32": {
+        "tensors": 9,
+        "params": 11155,
+        "bytes": 44620,
+        "param_share": 0.0002
+      },
+      "raw": {
+        "tensors": 1,
+        "params": 0,
+        "bytes": 109283,
+        "param_share": 0.0
+      }
+    },
+    "backend": "CPU \u00b7 ARM64 NEON",
+    "engine_linked_libraries": [
+      "@rpath/libcactus.dylib",
+      "/usr/lib/libc++.1.dylib",
+      "/usr/lib/libSystem.B.dylib"
+    ],
+    "threads_default": 4
+  },
+  "cold_start": [
+    {
+      "import_ms": 55.11,
+      "init_ms": 22.5,
+      "first_inference_ms": 167.93,
+      "second_inference_ms": 172.75,
+      "rss_mb": 194.2,
+      "process_wall_ms": 464.68
+    },
+    {
+      "import_ms": 64.4,
+      "init_ms": 17.01,
+      "first_inference_ms": 147.6,
+      "second_inference_ms": 150.41,
+      "rss_mb": 194.36,
+      "process_wall_ms": 444.48
+    },
+    {
+      "import_ms": 60.59,
+      "init_ms": 16.15,
+      "first_inference_ms": 205.84,
+      "second_inference_ms": 147.34,
+      "rss_mb": 193.89,
+      "process_wall_ms": 491.02
+    }
+  ],
+  "rss_mb": {
+    "before_load": 38.2,
+    "after_load": 118.1,
+    "after_presets": 142.4,
+    "peak_end": 155.7
+  },
+  "presets": {
+    "performance": {
+      "options": {
+        "sections": [
+          "objects"
+        ],
+        "fields": [
+          "bbox",
+          "score"
+        ]
+      },
+      "images": {
+        "coco_street.jpg": {
+          "n": 40,
+          "mean": 171.28,
+          "median": 174.28,
+          "p95": 230.74,
+          "min": 99.44,
+          "max": 260.46,
+          "stdev": 43.5,
+          "throughput_per_s": 5.84,
+          "avg_cpu_cores_busy": 3.57,
+          "objects": 23,
+          "text_regions": 0,
+          "relations": 0,
+          "resolution": "640x426"
+        },
+        "coco_cats.jpg": {
+          "n": 40,
+          "mean": 105.57,
+          "median": 94.69,
+          "p95": 144.66,
+          "min": 79.2,
+          "max": 183.7,
+          "stdev": 26.84,
+          "throughput_per_s": 9.47,
+          "avg_cpu_cores_busy": 3.75,
+          "objects": 5,
+          "text_regions": 0,
+          "relations": 0,
+          "resolution": "640x480"
+        },
+        "coco_stopsign.jpg": {
+          "n": 40,
+          "mean": 200.95,
+          "median": 178.21,
+          "p95": 287.9,
+          "min": 122.1,
+          "max": 530.69,
+          "stdev": 79.84,
+          "throughput_per_s": 4.98,
+          "avg_cpu_cores_busy": 3.38,
+          "objects": 8,
+          "text_regions": 0,
+          "relations": 0,
+          "resolution": "375x500"
+        },
+        "synthetic_text.png": {
+          "n": 40,
+          "mean": 137.47,
+          "median": 129.23,
+          "p95": 181.59,
+          "min": 111.5,
+          "max": 199.12,
+          "stdev": 21.08,
+          "throughput_per_s": 7.27,
+          "avg_cpu_cores_busy": 3.52,
+          "objects": 6,
+          "text_regions": 0,
+          "relations": 0,
+          "resolution": "960x640"
+        }
+      }
+    },
+    "balanced": {
+      "options": {
+        "sections": [
+          "scene",
+          "objects",
+          "text"
+        ],
+        "fields": [
+          "bbox",
+          "score",
+          "position",
+          "description"
+        ]
+      },
+      "images": {
+        "coco_street.jpg": {
+          "n": 40,
+          "mean": 219.01,
+          "median": 218.54,
+          "p95": 309.37,
+          "min": 150.15,
+          "max": 316.88,
+          "stdev": 58.09,
+          "throughput_per_s": 4.57,
+          "avg_cpu_cores_busy": 3.59,
+          "objects": 23,
+          "text_regions": 0,
+          "relations": 0,
+          "resolution": "640x426"
+        },
+        "coco_cats.jpg": {
+          "n": 40,
+          "mean": 103.65,
+          "median": 93.88,
+          "p95": 146.42,
+          "min": 85.08,
+          "max": 253.51,
+          "stdev": 30.08,
+          "throughput_per_s": 9.65,
+          "avg_cpu_cores_busy": 3.73,
+          "objects": 5,
+          "text_regions": 0,
+          "relations": 0,
+          "resolution": "640x480"
+        },
+        "coco_stopsign.jpg": {
+          "n": 40,
+          "mean": 255.77,
+          "median": 263.96,
+          "p95": 330.97,
+          "min": 172.93,
+          "max": 398.01,
+          "stdev": 50.8,
+          "throughput_per_s": 3.91,
+          "avg_cpu_cores_busy": 3.61,
+          "objects": 8,
+          "text_regions": 1,
+          "relations": 0,
+          "resolution": "375x500"
+        },
+        "synthetic_text.png": {
+          "n": 40,
+          "mean": 153.88,
+          "median": 131.9,
+          "p95": 214.65,
+          "min": 111.91,
+          "max": 237.41,
+          "stdev": 40.36,
+          "throughput_per_s": 6.5,
+          "avg_cpu_cores_busy": 3.78,
+          "objects": 6,
+          "text_regions": 3,
+          "relations": 0,
+          "resolution": "960x640"
+        }
+      }
+    },
+    "full": {
+      "options": {
+        "sections": [
+          "scene",
+          "objects",
+          "regions",
+          "text",
+          "relations",
+          "events",
+          "reasoning"
+        ],
+        "fields": [
+          "bbox",
+          "score",
+          "mask",
+          "position",
+          "description"
+        ],
+        "mask_format": "polygons"
+      },
+      "images": {
+        "coco_street.jpg": {
+          "n": 40,
+          "mean": 223.52,
+          "median": 195.16,
+          "p95": 320.48,
+          "min": 170.11,
+          "max": 347.99,
+          "stdev": 48.11,
+          "throughput_per_s": 4.47,
+          "avg_cpu_cores_busy": 3.74,
+          "objects": 23,
+          "text_regions": 0,
+          "relations": 3,
+          "resolution": "640x426"
+        },
+        "coco_cats.jpg": {
+          "n": 40,
+          "mean": 153.99,
+          "median": 159.28,
+          "p95": 200.87,
+          "min": 107.5,
+          "max": 224.76,
+          "stdev": 36.35,
+          "throughput_per_s": 6.49,
+          "avg_cpu_cores_busy": 3.74,
+          "objects": 5,
+          "text_regions": 0,
+          "relations": 4,
+          "resolution": "640x480"
+        },
+        "coco_stopsign.jpg": {
+          "n": 40,
+          "mean": 269.27,
+          "median": 284.22,
+          "p95": 340.91,
+          "min": 190.06,
+          "max": 354.12,
+          "stdev": 50.24,
+          "throughput_per_s": 3.71,
+          "avg_cpu_cores_busy": 3.73,
+          "objects": 8,
+          "text_regions": 1,
+          "relations": 0,
+          "resolution": "375x500"
+        },
+        "synthetic_text.png": {
+          "n": 40,
+          "mean": 186.13,
+          "median": 159.41,
+          "p95": 285.8,
+          "min": 128.11,
+          "max": 346.62,
+          "stdev": 51.58,
+          "throughput_per_s": 5.37,
+          "avg_cpu_cores_busy": 3.57,
+          "objects": 6,
+          "text_regions": 3,
+          "relations": 5,
+          "resolution": "960x640"
+        }
+      }
+    }
+  },
+  "threads": {
+    "1": {
+      "n": 20,
+      "mean": 388.6,
+      "median": 387.72,
+      "p95": 418.86,
+      "min": 353.75,
+      "max": 443.57,
+      "stdev": 21.76,
+      "throughput_per_s": 2.57,
+      "avg_cpu_cores_busy": 0.99,
+      "objects": 23,
+      "text_regions": 0,
+      "relations": 3
+    },
+    "2": {
+      "n": 20,
+      "mean": 289.47,
+      "median": 264.25,
+      "p95": 375.46,
+      "min": 248.52,
+      "max": 538.75,
+      "stdev": 64.84,
+      "throughput_per_s": 3.45,
+      "avg_cpu_cores_busy": 1.8,
+      "objects": 23,
+      "text_regions": 0,
+      "relations": 3
+    },
+    "4": {
+      "n": 20,
+      "mean": 234.54,
+      "median": 199.56,
+      "p95": 326.99,
+      "min": 173.07,
+      "max": 362.48,
+      "stdev": 61.69,
+      "throughput_per_s": 4.26,
+      "avg_cpu_cores_busy": 3.66,
+      "objects": 23,
+      "text_regions": 0,
+      "relations": 3
+    },
+    "6": {
+      "n": 20,
+      "mean": 366.65,
+      "median": 349.59,
+      "p95": 466.46,
+      "min": 300.63,
+      "max": 533.2,
+      "stdev": 56.46,
+      "throughput_per_s": 2.73,
+      "avg_cpu_cores_busy": 4.98,
+      "objects": 23,
+      "text_regions": 0,
+      "relations": 3
+    },
+    "10": {
+      "n": 20,
+      "mean": 580.6,
+      "median": 573.19,
+      "p95": 662.39,
+      "min": 511.1,
+      "max": 727.73,
+      "stdev": 49.77,
+      "throughput_per_s": 1.72,
+      "avg_cpu_cores_busy": 5.32,
+      "objects": 23,
+      "text_regions": 0,
+      "relations": 3
+    },
+    "0": {
+      "n": 20,
+      "mean": 317.71,
+      "median": 299.75,
+      "p95": 471.5,
+      "min": 206.89,
+      "max": 493.11,
+      "stdev": 91.69,
+      "throughput_per_s": 3.15,
+      "avg_cpu_cores_busy": 3.46,
+      "objects": 23,
+      "text_regions": 0,
+      "relations": 3
+    }
+  },
+  "resolution": {
+    "320x213": {
+      "jpeg_bytes": 13805,
+      "encode_ms_median": 0.28,
+      "decode_ms_median": 0.36,
+      "model": {
+        "n": 20,
+        "mean": 285.41,
+        "median": 281.01,
+        "p95": 334.84,
+        "min": 253.06,
+        "max": 357.53,
+        "stdev": 25.54,
+        "throughput_per_s": 3.5
+      }
+    },
+    "480x320": {
+      "jpeg_bytes": 25873,
+      "encode_ms_median": 0.55,
+      "decode_ms_median": 0.69,
+      "model": {
+        "n": 20,
+        "mean": 377.26,
+        "median": 367.54,
+        "p95": 542.71,
+        "min": 283.57,
+        "max": 590.72,
+        "stdev": 82.96,
+        "throughput_per_s": 2.65
+      }
+    },
+    "640x426": {
+      "jpeg_bytes": 41739,
+      "encode_ms_median": 0.85,
+      "decode_ms_median": 1.03,
+      "model": {
+        "n": 20,
+        "mean": 272.41,
+        "median": 269.35,
+        "p95": 358.6,
+        "min": 203.41,
+        "max": 376.3,
+        "stdev": 57.29,
+        "throughput_per_s": 3.67
+      }
+    },
+    "960x639": {
+      "jpeg_bytes": 78526,
+      "encode_ms_median": 1.65,
+      "decode_ms_median": 1.89,
+      "model": {
+        "n": 20,
+        "mean": 258.6,
+        "median": 266.85,
+        "p95": 311.34,
+        "min": 177.94,
+        "max": 353.98,
+        "stdev": 41.57,
+        "throughput_per_s": 3.87
+      }
+    },
+    "1280x852": {
+      "jpeg_bytes": 121825,
+      "encode_ms_median": 3.11,
+      "decode_ms_median": 3.4,
+      "model": {
+        "n": 20,
+        "mean": 299.55,
+        "median": 300.45,
+        "p95": 458.93,
+        "min": 197.18,
+        "max": 552.97,
+        "stdev": 98.27,
+        "throughput_per_s": 3.34
+      }
+    }
+  },
+  "sustained": {
+    "seconds": 60,
+    "inferences": 216,
+    "throughput_per_s": 3.6,
+    "median_first_10s": 267.54,
+    "median_last_10s": 289.92,
+    "all": {
+      "n": 216,
+      "mean": 278.67,
+      "median": 281.24,
+      "p95": 382.51,
+      "min": 187.26,
+      "max": 681.36,
+      "stdev": 65.91,
+      "throughput_per_s": 3.59
+    }
+  },
+  "system_at_end": {
+    "load_avg_1_5_15": [
+      8.9,
+      9.08,
+      11.19
+    ],
+    "power": "battery"
+  }
+}

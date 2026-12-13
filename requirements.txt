@@ -1,0 +1,9 @@
+# Direct dependencies (exact pins). The full transitive lock is requirements.lock.txt.
+cactus-compute==4.3.0      # official Cactus SDK: Mirage API + native engine loader
+fastapi==0.165.2
+uvicorn[standard]==0.56.0  # includes websockets / httptools / uvloop
+numpy==2.5.5               # used by tests and benchmark helpers only
+psutil==7.2.2              # process RSS / CPU metrics
+pillow==13.0.0             # image decode (also required by cactus-compute)
+pytest==9.2.0
+httpx==0.29.0              # FastAPI TestClient
